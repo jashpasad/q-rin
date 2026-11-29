@@ -1,0 +1,325 @@
+{
+ "runtime_s": 2.7,
+ "sessions_classified": 48,
+ "files_inspected": 7,
+ "certificates": 2,
+ "tls_assets": [
+  {
+   "system": "dc-replication",
+   "tls_version": "1.3",
+   "key_exchange": "secp256r1",
+   "kex_class": "classical",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": true,
+   "finding": "client offered post-quantum key exchange but server chose classical: server-side fix",
+   "sessions": 4
+  },
+  {
+   "system": "netbanking",
+   "tls_version": "1.3",
+   "key_exchange": "x25519",
+   "kex_class": "classical",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": true,
+   "finding": "client offered post-quantum key exchange but server chose classical: server-side fix",
+   "sessions": 6
+  },
+  {
+   "system": "netbanking",
+   "tls_version": "1.3",
+   "key_exchange": "x25519",
+   "kex_class": "classical",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": true,
+   "finding": "client offered only classical groups: client or library upgrade needed",
+   "sessions": 2
+  },
+  {
+   "system": "partner-h2h",
+   "tls_version": "1.2",
+   "key_exchange": "RSA key transport",
+   "kex_class": "static-rsa",
+   "cipher_suite": "TLS_RSA_WITH_AES_128_GCM_SHA256",
+   "quantum_vulnerable": true,
+   "finding": "static RSA key transport: one future break of the server key decrypts every recorded session",
+   "sessions": 4
+  },
+  {
+   "system": "upi-gateway",
+   "tls_version": "1.3",
+   "key_exchange": "X25519MLKEM768",
+   "kex_class": "hybrid",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": false,
+   "finding": "post-quantum hybrid negotiated",
+   "sessions": 6
+  },
+  {
+   "system": "upi-gateway",
+   "tls_version": "1.3",
+   "key_exchange": "x25519",
+   "kex_class": "classical",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": true,
+   "finding": "client offered only classical groups: client or library upgrade needed",
+   "sessions": 2
+  }
+ ],
+ "tls_assets_after": [
+  {
+   "system": "dc-replication",
+   "tls_version": "1.3",
+   "key_exchange": "X25519MLKEM768",
+   "kex_class": "hybrid",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": false,
+   "finding": "post-quantum hybrid negotiated",
+   "sessions": 4
+  },
+  {
+   "system": "netbanking",
+   "tls_version": "1.3",
+   "key_exchange": "x25519",
+   "kex_class": "classical",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": true,
+   "finding": "client offered post-quantum key exchange but server chose classical: server-side fix",
+   "sessions": 6
+  },
+  {
+   "system": "netbanking",
+   "tls_version": "1.3",
+   "key_exchange": "x25519",
+   "kex_class": "classical",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": true,
+   "finding": "client offered only classical groups: client or library upgrade needed",
+   "sessions": 2
+  },
+  {
+   "system": "partner-h2h",
+   "tls_version": "1.2",
+   "key_exchange": "RSA key transport",
+   "kex_class": "static-rsa",
+   "cipher_suite": "TLS_RSA_WITH_AES_128_GCM_SHA256",
+   "quantum_vulnerable": true,
+   "finding": "static RSA key transport: one future break of the server key decrypts every recorded session",
+   "sessions": 4
+  },
+  {
+   "system": "upi-gateway",
+   "tls_version": "1.3",
+   "key_exchange": "X25519MLKEM768",
+   "kex_class": "hybrid",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": false,
+   "finding": "post-quantum hybrid negotiated",
+   "sessions": 6
+  },
+  {
+   "system": "upi-gateway",
+   "tls_version": "1.3",
+   "key_exchange": "x25519",
+   "kex_class": "classical",
+   "cipher_suite": "TLS_AES_256_GCM_SHA384",
+   "quantum_vulnerable": true,
+   "finding": "client offered only classical groups: client or library upgrade needed",
+   "sessions": 2
+  }
+ ],
+ "pgp": [
+  {
+   "recipients": [],
+   "passphrase_keys": 1,
+   "quantum_vulnerable": false,
+   "finding": "symmetric or post-quantum key protection only",
+   "file": "board_minutes.txt.gpg",
+   "system": "sftp-archive"
+  },
+  {
+   "recipients": [
+    {
+     "algorithm": "RSA",
+     "class": "classical"
+    }
+   ],
+   "passphrase_keys": 0,
+   "quantum_vulnerable": true,
+   "finding": "session key wrapped with quantum-vulnerable public key: harvestable",
+   "file": "ckyc_upload_0412.zip.gpg",
+   "system": "sftp-archive"
+  },
+  {
+   "recipients": [
+    {
+     "algorithm": "RSA",
+     "class": "classical"
+    }
+   ],
+   "passphrase_keys": 0,
+   "quantum_vulnerable": true,
+   "finding": "session key wrapped with quantum-vulnerable public key: harvestable",
+   "file": "nach_mandates_q1.txt.gpg",
+   "system": "sftp-archive"
+  },
+  {
+   "recipients": [
+    {
+     "algorithm": "ECDH",
+     "class": "classical"
+    }
+   ],
+   "passphrase_keys": 0,
+   "quantum_vulnerable": true,
+   "finding": "session key wrapped with quantum-vulnerable public key: harvestable",
+   "file": "partner_settlement_0331.csv.gpg",
+   "system": "sftp-archive"
+  },
+  {
+   "recipients": [
+    {
+     "algorithm": "ECDH",
+     "class": "classical"
+    }
+   ],
+   "passphrase_keys": 0,
+   "quantum_vulnerable": true,
+   "finding": "session key wrapped with quantum-vulnerable public key: harvestable",
+   "file": "partner_settlement_0430.csv.gpg",
+   "system": "sftp-archive"
+  },
+  {
+   "recipients": [
+    {
+     "algorithm": "RSA",
+     "class": "classical"
+    }
+   ],
+   "passphrase_keys": 0,
+   "quantum_vulnerable": true,
+   "finding": "session key wrapped with quantum-vulnerable public key: harvestable",
+   "file": "salary_batch_2024_03.csv.gpg",
+   "system": "sftp-archive"
+  },
+  {
+   "recipients": [
+    {
+     "algorithm": "RSA",
+     "class": "classical"
+    }
+   ],
+   "passphrase_keys": 0,
+   "quantum_vulnerable": true,
+   "finding": "session key wrapped with quantum-vulnerable public key: harvestable",
+   "file": "salary_batch_2024_04.csv.gpg",
+   "system": "sftp-archive"
+  }
+ ],
+ "certs": [
+  {
+   "subject": "CN=netbanking.bank.test",
+   "public_key": "RSA-2048",
+   "signature_algorithm": "sha256WithRSAEncryption",
+   "not_after": "2029-03-02",
+   "quantum_vulnerable_signature": true,
+   "file": "rsa.crt"
+  },
+  {
+   "subject": "CN=api.bank.test",
+   "public_key": "ECDSA-secp256r1",
+   "signature_algorithm": "ecdsa-with-SHA256",
+   "not_after": "2029-03-02",
+   "quantum_vulnerable_signature": true,
+   "file": "ec.crt"
+  }
+ ],
+ "ledger_before": [
+  {
+   "system": "dc-replication",
+   "data_class": "KYC",
+   "vulnerable_share": 1.0,
+   "debt_rate": 27473.839318492574,
+   "effort": 5,
+   "ratio": 5494.767863698515
+  },
+  {
+   "system": "sftp-archive",
+   "data_class": "KYC",
+   "vulnerable_share": 0.8571428571428571,
+   "debt_rate": 1308.2780627853604,
+   "effort": 3,
+   "ratio": 436.09268759512014
+  },
+  {
+   "system": "netbanking",
+   "data_class": "PAY",
+   "vulnerable_share": 1.0,
+   "debt_rate": 770.7953978867771,
+   "effort": 2,
+   "ratio": 385.39769894338855
+  },
+  {
+   "system": "upi-gateway",
+   "data_class": "CRED",
+   "vulnerable_share": 0.25,
+   "debt_rate": 2236.8145604979036,
+   "effort": 6,
+   "ratio": 372.8024267496506
+  },
+  {
+   "system": "partner-h2h",
+   "data_class": "KYC",
+   "vulnerable_share": 1.0,
+   "debt_rate": 1831.5892878995048,
+   "effort": 5,
+   "ratio": 366.317857579901
+  }
+ ],
+ "ledger_after": [
+  {
+   "system": "sftp-archive",
+   "data_class": "KYC",
+   "vulnerable_share": 0.8571428571428571,
+   "debt_rate": 1308.2780627853604,
+   "effort": 3,
+   "ratio": 436.09268759512014
+  },
+  {
+   "system": "netbanking",
+   "data_class": "PAY",
+   "vulnerable_share": 1.0,
+   "debt_rate": 770.7953978867771,
+   "effort": 2,
+   "ratio": 385.39769894338855
+  },
+  {
+   "system": "upi-gateway",
+   "data_class": "CRED",
+   "vulnerable_share": 0.25,
+   "debt_rate": 2236.8145604979036,
+   "effort": 6,
+   "ratio": 372.8024267496506
+  },
+  {
+   "system": "partner-h2h",
+   "data_class": "KYC",
+   "vulnerable_share": 1.0,
+   "debt_rate": 1831.5892878995048,
+   "effort": 5,
+   "ratio": 366.317857579901
+  },
+  {
+   "system": "dc-replication",
+   "data_class": "KYC",
+   "vulnerable_share": 0.0,
+   "debt_rate": 0.0,
+   "effort": 5,
+   "ratio": 0.0
+  }
+ ],
+ "fixed": "dc-replication",
+ "total_rate_before": 33621.31662756212,
+ "total_rate_after": 6147.477309069546,
+ "reduction": 0.8171553667226119,
+ "cbom_components": 15
+}

@@ -1,0 +1,38 @@
+Sessions classified: 48   PGP files: 7   certificates: 2   runtime 2.7s
+
+TLS findings (before):
+  dc-replication  TLS 1.3  secp256r1          x4  vuln=True  client offered post-quantum key exchange but server chose classical: server-side fix
+  netbanking      TLS 1.3  x25519             x6  vuln=True  client offered post-quantum key exchange but server chose classical: server-side fix
+  netbanking      TLS 1.3  x25519             x2  vuln=True  client offered only classical groups: client or library upgrade needed
+  partner-h2h     TLS 1.2  RSA key transport  x4  vuln=True  static RSA key transport: one future break of the server key decrypts every recorded session
+  upi-gateway     TLS 1.3  X25519MLKEM768     x6  vuln=False  post-quantum hybrid negotiated
+  upi-gateway     TLS 1.3  x25519             x2  vuln=True  client offered only classical groups: client or library upgrade needed
+
+Archive:
+  board_minutes.txt.gpg            passphrase   vuln=False
+  ckyc_upload_0412.zip.gpg         RSA          vuln=True
+  nach_mandates_q1.txt.gpg         RSA          vuln=True
+  partner_settlement_0331.csv.gpg  ECDH         vuln=True
+  partner_settlement_0430.csv.gpg  ECDH         vuln=True
+  salary_batch_2024_03.csv.gpg     RSA          vuln=True
+  salary_batch_2024_04.csv.gpg     RSA          vuln=True
+
+Certificates:
+  CN=netbanking.bank.test   RSA-2048         sha256WithRSAEncryption
+  CN=api.bank.test          ECDSA-secp256r1  ecdsa-with-SHA256
+
+Ledger before (ranked by debt rate / effort):
+  dc-replication  KYC   vuln share 100%  rate     27474  effort 5  ratio     5495
+  sftp-archive    KYC   vuln share 86%  rate      1308  effort 3  ratio      436
+  netbanking      PAY   vuln share 100%  rate       771  effort 2  ratio      385
+  upi-gateway     CRED  vuln share 25%  rate      2237  effort 6  ratio      373
+  partner-h2h     KYC   vuln share 100%  rate      1832  effort 5  ratio      366
+
+Fix applied: hybrid ML-KEM on dc-replication
+  sftp-archive    vuln share 86%  rate      1308
+  netbanking      vuln share 100%  rate       771
+  upi-gateway     vuln share 25%  rate      2237
+  partner-h2h     vuln share 100%  rate      1832
+  dc-replication  vuln share 0%  rate         0
+
+Total debt rate 33621 -> 6147 units/month  (82% lower)

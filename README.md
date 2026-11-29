@@ -15,6 +15,25 @@ Q-RIN (ऋण, *debt*) treats this as an accruing liability, **harvest debt**. I
 
 **Interactive results page:** open `index.html`, or the GitHub Pages site if enabled.
 
+## Harvest Lens v0.1 (discovery prototype)
+
+`lens/` is a working passive discovery tool. It reads only cleartext metadata and decrypts nothing:
+
+- `tap.py`: transparent TCP relay that copies traffic without altering it (stands in for a mirror port)
+- `tlsparse.py`: TLS 1.2/1.3 ClientHello/ServerHello/ServerKeyExchange parser: negotiated key exchange, hybrid ML-KEM detection, static-RSA detection
+- `pgpparse.py`: OpenPGP (RFC 9580) packet-header parser: how each file's session key is wrapped
+- `x509scan.py`: certificate key and signature algorithms
+- `cbom.py`: CycloneDX 1.6 CBOM output (validated against the official schema)
+- `run_demo.py`: end-to-end demo on a mini bank twin (Node.js TLS endpoints with OpenSSL 3.5, gpg archive)
+
+```bash
+cd lens
+pip install numpy scipy cryptography
+python run_demo.py        # needs node >= 22 (OpenSSL 3.5) and gpg
+```
+
+Demo result: 48 real handshakes, 7 encrypted files and 2 certificates classified in about 3 s. Hybrid X25519MLKEM768 sessions are confirmed by key-share sizes (1,216 B client, 1,120 B server). The top-ranked fix cut the measured debt rate by 82%. See `lens/output/`.
+
 ## Preliminary results (synthetic)
 
 | Finding | Value |

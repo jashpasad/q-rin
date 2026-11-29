@@ -1,0 +1,533 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.6",
+ "serialNumber": "urn:uuid:ee56ca15-a57a-4cac-83bd-3742681424bf",
+ "version": 1,
+ "metadata": {
+  "timestamp": "2026-11-28T11:02:44Z",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "Q-RIN Harvest Lens",
+     "version": "0.1"
+    }
+   ]
+  }
+ },
+ "components": [
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "tls:dc-replication:secp256r1",
+   "name": "TLS 1.3 key exchange secp256r1 (dc-replication)",
+   "cryptoProperties": {
+    "assetType": "protocol",
+    "protocolProperties": {
+     "type": "tls",
+     "version": "1.3",
+     "cipherSuites": [
+      {
+       "name": "TLS_AES_256_GCM_SHA384"
+      }
+     ]
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "dc-replication"
+    },
+    {
+     "name": "qrin:keyExchange",
+     "value": "secp256r1"
+    },
+    {
+     "name": "qrin:kexClass",
+     "value": "classical"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:sessions",
+     "value": "4"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "client offered post-quantum key exchange but server chose classical: server-side fix"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "tls:netbanking:x25519",
+   "name": "TLS 1.3 key exchange x25519 (netbanking)",
+   "cryptoProperties": {
+    "assetType": "protocol",
+    "protocolProperties": {
+     "type": "tls",
+     "version": "1.3",
+     "cipherSuites": [
+      {
+       "name": "TLS_AES_256_GCM_SHA384"
+      }
+     ]
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "netbanking"
+    },
+    {
+     "name": "qrin:keyExchange",
+     "value": "x25519"
+    },
+    {
+     "name": "qrin:kexClass",
+     "value": "classical"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:sessions",
+     "value": "6"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "client offered post-quantum key exchange but server chose classical: server-side fix"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "tls:netbanking:x25519",
+   "name": "TLS 1.3 key exchange x25519 (netbanking)",
+   "cryptoProperties": {
+    "assetType": "protocol",
+    "protocolProperties": {
+     "type": "tls",
+     "version": "1.3",
+     "cipherSuites": [
+      {
+       "name": "TLS_AES_256_GCM_SHA384"
+      }
+     ]
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "netbanking"
+    },
+    {
+     "name": "qrin:keyExchange",
+     "value": "x25519"
+    },
+    {
+     "name": "qrin:kexClass",
+     "value": "classical"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:sessions",
+     "value": "2"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "client offered only classical groups: client or library upgrade needed"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "tls:partner-h2h:RSA key transport",
+   "name": "TLS 1.2 key exchange RSA key transport (partner-h2h)",
+   "cryptoProperties": {
+    "assetType": "protocol",
+    "protocolProperties": {
+     "type": "tls",
+     "version": "1.2",
+     "cipherSuites": [
+      {
+       "name": "TLS_RSA_WITH_AES_128_GCM_SHA256"
+      }
+     ]
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "partner-h2h"
+    },
+    {
+     "name": "qrin:keyExchange",
+     "value": "RSA key transport"
+    },
+    {
+     "name": "qrin:kexClass",
+     "value": "static-rsa"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:sessions",
+     "value": "4"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "static RSA key transport: one future break of the server key decrypts every recorded session"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "tls:upi-gateway:X25519MLKEM768",
+   "name": "TLS 1.3 key exchange X25519MLKEM768 (upi-gateway)",
+   "cryptoProperties": {
+    "assetType": "protocol",
+    "protocolProperties": {
+     "type": "tls",
+     "version": "1.3",
+     "cipherSuites": [
+      {
+       "name": "TLS_AES_256_GCM_SHA384"
+      }
+     ]
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "upi-gateway"
+    },
+    {
+     "name": "qrin:keyExchange",
+     "value": "X25519MLKEM768"
+    },
+    {
+     "name": "qrin:kexClass",
+     "value": "hybrid"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "False"
+    },
+    {
+     "name": "qrin:sessions",
+     "value": "6"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "post-quantum hybrid negotiated"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "tls:upi-gateway:x25519",
+   "name": "TLS 1.3 key exchange x25519 (upi-gateway)",
+   "cryptoProperties": {
+    "assetType": "protocol",
+    "protocolProperties": {
+     "type": "tls",
+     "version": "1.3",
+     "cipherSuites": [
+      {
+       "name": "TLS_AES_256_GCM_SHA384"
+      }
+     ]
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "upi-gateway"
+    },
+    {
+     "name": "qrin:keyExchange",
+     "value": "x25519"
+    },
+    {
+     "name": "qrin:kexClass",
+     "value": "classical"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:sessions",
+     "value": "2"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "client offered only classical groups: client or library upgrade needed"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "pgp:board_minutes.txt.gpg",
+   "name": "OpenPGP session-key protection passphrase (board_minutes.txt.gpg)",
+   "cryptoProperties": {
+    "assetType": "related-crypto-material",
+    "relatedCryptoMaterialProperties": {
+     "type": "ciphertext"
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "sftp-archive"
+    },
+    {
+     "name": "qrin:keyWrap",
+     "value": "passphrase"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "False"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "symmetric or post-quantum key protection only"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "pgp:ckyc_upload_0412.zip.gpg",
+   "name": "OpenPGP session-key protection RSA (ckyc_upload_0412.zip.gpg)",
+   "cryptoProperties": {
+    "assetType": "related-crypto-material",
+    "relatedCryptoMaterialProperties": {
+     "type": "ciphertext"
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "sftp-archive"
+    },
+    {
+     "name": "qrin:keyWrap",
+     "value": "RSA"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "session key wrapped with quantum-vulnerable public key: harvestable"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "pgp:nach_mandates_q1.txt.gpg",
+   "name": "OpenPGP session-key protection RSA (nach_mandates_q1.txt.gpg)",
+   "cryptoProperties": {
+    "assetType": "related-crypto-material",
+    "relatedCryptoMaterialProperties": {
+     "type": "ciphertext"
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "sftp-archive"
+    },
+    {
+     "name": "qrin:keyWrap",
+     "value": "RSA"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "session key wrapped with quantum-vulnerable public key: harvestable"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "pgp:partner_settlement_0331.csv.gpg",
+   "name": "OpenPGP session-key protection ECDH (partner_settlement_0331.csv.gpg)",
+   "cryptoProperties": {
+    "assetType": "related-crypto-material",
+    "relatedCryptoMaterialProperties": {
+     "type": "ciphertext"
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "sftp-archive"
+    },
+    {
+     "name": "qrin:keyWrap",
+     "value": "ECDH"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "session key wrapped with quantum-vulnerable public key: harvestable"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "pgp:partner_settlement_0430.csv.gpg",
+   "name": "OpenPGP session-key protection ECDH (partner_settlement_0430.csv.gpg)",
+   "cryptoProperties": {
+    "assetType": "related-crypto-material",
+    "relatedCryptoMaterialProperties": {
+     "type": "ciphertext"
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "sftp-archive"
+    },
+    {
+     "name": "qrin:keyWrap",
+     "value": "ECDH"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "session key wrapped with quantum-vulnerable public key: harvestable"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "pgp:salary_batch_2024_03.csv.gpg",
+   "name": "OpenPGP session-key protection RSA (salary_batch_2024_03.csv.gpg)",
+   "cryptoProperties": {
+    "assetType": "related-crypto-material",
+    "relatedCryptoMaterialProperties": {
+     "type": "ciphertext"
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "sftp-archive"
+    },
+    {
+     "name": "qrin:keyWrap",
+     "value": "RSA"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "session key wrapped with quantum-vulnerable public key: harvestable"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "pgp:salary_batch_2024_04.csv.gpg",
+   "name": "OpenPGP session-key protection RSA (salary_batch_2024_04.csv.gpg)",
+   "cryptoProperties": {
+    "assetType": "related-crypto-material",
+    "relatedCryptoMaterialProperties": {
+     "type": "ciphertext"
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:system",
+     "value": "sftp-archive"
+    },
+    {
+     "name": "qrin:keyWrap",
+     "value": "RSA"
+    },
+    {
+     "name": "qrin:quantumVulnerable",
+     "value": "True"
+    },
+    {
+     "name": "qrin:finding",
+     "value": "session key wrapped with quantum-vulnerable public key: harvestable"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "cert:rsa.crt",
+   "name": "X.509 certificate CN=netbanking.bank.test",
+   "cryptoProperties": {
+    "assetType": "certificate",
+    "certificateProperties": {
+     "subjectName": "CN=netbanking.bank.test",
+     "notValidAfter": "2029-03-02T00:00:00Z"
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:publicKey",
+     "value": "RSA-2048"
+    },
+    {
+     "name": "qrin:signatureAlgorithm",
+     "value": "sha256WithRSAEncryption"
+    },
+    {
+     "name": "qrin:quantumVulnerableSignature",
+     "value": "True"
+    }
+   ]
+  },
+  {
+   "type": "cryptographic-asset",
+   "bom-ref": "cert:ec.crt",
+   "name": "X.509 certificate CN=api.bank.test",
+   "cryptoProperties": {
+    "assetType": "certificate",
+    "certificateProperties": {
+     "subjectName": "CN=api.bank.test",
+     "notValidAfter": "2029-03-02T00:00:00Z"
+    }
+   },
+   "properties": [
+    {
+     "name": "qrin:publicKey",
+     "value": "ECDSA-secp256r1"
+    },
+    {
+     "name": "qrin:signatureAlgorithm",
+     "value": "ecdsa-with-SHA256"
+    },
+    {
+     "name": "qrin:quantumVulnerableSignature",
+     "value": "True"
+    }
+   ]
+  }
+ ]
+}
