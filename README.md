@@ -32,7 +32,7 @@ pip install numpy scipy cryptography
 python run_demo.py        # needs node >= 22 (OpenSSL 3.5) and gpg
 ```
 
-Demo result: 48 real handshakes, 7 encrypted files and 2 certificates classified in about 3 s. Hybrid X25519MLKEM768 sessions are confirmed by key-share sizes (1,216 B client, 1,120 B server). The top-ranked fix cut the measured debt rate by 82%. See `lens/output/`.
+Demo result: 48 real handshakes, 7 encrypted files and 2 certificates classified in about 3 s. Scale mode: `LENS_SCALE=9 python run_demo.py` runs 432 live sessions (216 before and 216 after the fix) in about 4 s and writes to `lens/output/scale9/`. Hybrid X25519MLKEM768 sessions are confirmed by key-share sizes (1,216 B client, 1,120 B server). The top-ranked fix cut the measured debt rate by 82%. See `lens/output/`.
 
 ## Preliminary results (synthetic)
 
@@ -46,6 +46,22 @@ Demo result: 48 real handshakes, 7 encrypted files and 2 certificates classified
 | Regret vs per-scenario optimum | 1–5% |
 
 All bank parameters are synthetic and stylised from public specifications. Debt is in relative value units. The results show the size of the ordering effect, not a forecast for any real institution.
+
+## Sector model (finale)
+
+`simulation/sector_sim.py` models one payment operator and three banks (115 tasks, 99 exposures). UPI-credential and NACH links are two-ended: safe only when both sides migrate. It compares a coordinated plan, independent Q-RIN plans and independent Mosca plans, and sweeps the operator's team capacity (`sector_results.json`).
+
+| Operator teams | Coordinated | Independent Q-RIN | Independent Mosca | Coordination gain | Q-RIN vs Mosca |
+|---|---|---|---|---|---|
+| 3 | 2.88M | 2.88M | 6.47M | 0.1% | 55% less |
+| 2 | 2.88M | 2.89M | 6.48M | 0.4% | 55% less |
+| 1 | 2.91M | 2.99M | 6.49M | 2.4% | 55% less |
+
+Reading: almost all of the sector gain comes from each institution ordering by harvest debt. Central coordination helps only when the shared operator is short of teams.
+
+## Grand Finale material
+
+`finale/` holds the 58-second demo video rendered from the real scale-9 captures (`Jalebi_demo.mp4`) and its source (`demo.html`, `render.py`; needs Playwright and ffmpeg).
 
 ## Model
 

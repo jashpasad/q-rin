@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0E1116}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const D = __DATA__;
+const W = __WORDS__;          // [[text,start,end],...] audio time
+const VO = 1.2;               // voiceover offset in video time
+const END = 55.0;
+window.END = END;
+
+const BG = "#0E1116", INK = "#EDEAE3", MUTE = "#8E97A4", DIM = "#3A414D", DEEP = "#1A1F27", GREEN = "#3DDC97", RED = "#FF5A4E";
+const SANS = "Inter", DISP = "'Inter Display'", MONO = "'Liberation Mono'";
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+
+// ---------- helpers
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const p = (t, a, b) => cl((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - cl(x), 3);
+const eio = (x) => { x = cl(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const lerp = (a, b, x) => a + (b - a) * x;
+const v = (s) => s + VO;      // audio time -> video time
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function txt(s, x, y, o = {}) {
+  g.save();
+  g.globalAlpha = (o.a ?? 1);
+  g.font = `${o.w || 400} ${o.size || 24}px ${o.f || SANS}`;
+  g.fillStyle = o.c || INK; g.textAlign = o.al || "left"; g.textBaseline = o.bl || "alphabetic";
+  g.letterSpacing = (o.ls || 0) + "px";
+  g.fillText(s, x, y);
+  const w = g.measureText(s).width; g.restore(); return w;
+}
+const mono = (s, x, y, o = {}) => txt(s, x, y, Object.assign({ f: MONO, w: 700, size: 20, ls: 3, c: GREEN }, o));
+function line(x1, y1, x2, y2, c, w = 2, a = 1, dash) { g.save(); g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; if (dash) g.setLineDash(dash); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore(); }
+function rect(x, y, w, h, c, a = 1) { g.save(); g.globalAlpha = a; g.fillStyle = c; g.fillRect(x, y, w, h); g.restore(); }
+function dot(x, y, r, c, a = 1) { g.save(); g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+function wedge(x, base, w, h, c, a = 1) { g.save(); g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.moveTo(x, base); g.lineTo(x + w, base); g.lineTo(x + w, base - h); g.closePath(); g.fill(); g.restore(); }
+const fmt = (n) => Math.round(n).toLocaleString("en-IN");
+const fmtk = (n) => (n / 1000).toFixed(1) + "k";
+function typed(s, prog) { return s.slice(0, Math.round(s.length * cl(prog))); }
+
+// ---------- data
+const sessions = (() => { const r = rng(7), a = D.before.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+const SYS = ["netbanking", "upi-gateway", "partner-h2h", "dc-replication"];
+const SPEC = { "netbanking": "TLS 1.3 · X25519", "upi-gateway": "TLS 1.3 · X25519MLKEM768 enabled", "partner-h2h": "TLS 1.2 · static RSA", "dc-replication": "TLS 1.3 · P-256", "sftp-archive": "OpenPGP · RSA / ECDH" };
+const LB = D.ledger_before, LA = Object.fromEntries(D.ledger_after.map(r => [r.system, r]));
+const byDebt = LB.slice().sort((a, b) => b.debt_rate - a.debt_rate).map(r => r.system);
+const byRatio = LB.slice().sort((a, b) => b.ratio - a.ratio).map(r => r.system);
+
+// captions: sentences from words
+const sentences = (() => { const out = []; let cur = [];
+  for (const [t, s, e] of W) { if (t.includes("[") || t.includes("]")) continue; cur.push([t.replace("M-L-KEM", "ML-KEM").replace("Q-Rin", "Q-RIN"), v(s), v(e)]); if (/[.:]$/.test(t) && !/^(exchange|M-L-KEM|first|debt):$/.test(t)) { out.push(cur); cur = []; } }
+  if (cur.length) out.push(cur); return out; })();
+
+// chapters
+const CH = [[0, "00", "THE THREAT"], [v(6.9), "01", "INPUT · PASSIVE TAP"], [v(12.1), "02", "KEY STEP · CLASSIFY"], [v(26.6), "03", "OUTPUT · DEBT LEDGER"], [v(35.0), "04", "FIX · RE-MEASURE"], [v(40.2), "05", "BANK SCALE"], [v(43.55), "", ""]];
+const S = { s1: v(6.9), s2: v(12.1), s3: v(26.6), s4: v(35.0), s5: v(40.2), s6: v(43.55) };
+
+// static vignette
+const vig = document.createElement("canvas"); vig.width = 1920; vig.height = 1080;
+{ const c = vig.getContext("2d"); const gr = c.createRadialGradient(960, 540, 300, 960, 540, 1150); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,0.55)"); c.fillStyle = gr; c.fillRect(0, 0, 1920, 1080);
+  c.fillStyle = "rgba(255,255,255,0.018)"; for (let y = 0; y < 1080; y += 4) c.fillRect(0, y, 1920, 1); }
+
+// scene envelope (fade in/out)
+function env(t, a, b, fi = 0.45, fo = 0.35) { return Math.min(eo(p(t, a, a + fi)), 1 - p(t, b - fo, b)); }
+
+// ---------- HUD + captions
+function hud(t) {
+  if (t > S.s6 + 0.2) return;
+  const a = p(t, 0.3, 1.0) * (1 - p(t, S.s6 - 0.3, S.s6 + 0.2));
+  mono("Q-RIN  /  HARVEST LENS v0.1  /  LIVE TESTBED", 96, 78, { c: MUTE, size: 18, a });
+  let ch = CH[0]; for (const c of CH) if (t >= c[0]) ch = c;
+  if (ch[1]) { mono(ch[1] + "  " + ch[2], 1824, 78, { al: "right", size: 18, a }); }
+  // progress ticks
+  for (let i = 0; i < 6; i++) { const on = t >= CH[i][0]; rect(1824 - (5 - i) * 34 - 26, 96, 26, 3, on ? GREEN : DIM, a); }
+}
+function captions(t) {
+  let cur = null; for (const s of sentences) if (t >= s[0][1] - 0.15 && t <= s[s.length - 1][2] + 0.45) cur = s;
+  if (!cur) return;
+  const a = Math.min(p(t, cur[0][1] - 0.15, cur[0][1] + 0.1), 1 - p(t, cur[cur.length - 1][2] + 0.2, cur[cur.length - 1][2] + 0.45));
+  g.font = `500 32px ${SANS}`; g.letterSpacing = "0px";
+  const sp = g.measureText(" ").width, widths = cur.map(w => g.measureText(w[0]).width);
+  const total = widths.reduce((x, y) => x + y, 0) + sp * (cur.length - 1);
+  let x = 960 - total / 2;
+  rect(x - 22, 984, total + 44, 52, BG, 0.72 * a);
+  cur.forEach((w, i) => { const on = t >= w[1]; txt(w[0], x, 1020, { size: 32, w: 500, c: on ? INK : DIM, a }); x += widths[i] + sp; });
+}
+
+// ---------- SCENE 0: the threat
+function scene0(t) {
+  const e = env(t, 0, S.s1 + 0.2, 0.01, 0.5); if (e <= 0) return;
+  g.save(); g.globalAlpha = e;
+  // recording indicator
+  const blink = (Math.floor(t * 2) % 2 === 0) ? 1 : 0.25;
+  dot(104, 180, 9, RED, blink * p(t, 0.2, 0.6)); mono("REC  · HARVESTING ENCRYPTED SESSIONS", 126, 187, { c: RED, size: 18, a: p(t, 0.2, 0.6) });
+  // streaming packets into the archive (right)
+  const r = rng(3); const stackX = 1240, base = 860;
+  const nRec = Math.floor(cl(t / 7.2) * 46);
+  for (let i = 0; i < 60; i++) {
+    const t0 = 0.6 + i * 0.13, prog = p(t, t0, t0 + 1.1); if (prog <= 0 || i >= 46) continue;
+    const y = 250 + r() * 520, len = 60 + r() * 140;
+    if (prog < 1) { const x = lerp(96, stackX - 20, eio(prog)); rect(x, y, len * (1 - prog * 0.6), 3, MUTE, 0.7); }
+  }
+  // archive stack: rows of hex
+  const crack = p(t, v(6.0), v(6.0) + 1.0);
+  const hex = "9f3a 7c1e b20d 44af e918 0b6c 5d27 c3f0 81aa 6e4b 12d9 f705";
+  for (let i = 0; i < nRec; i++) {
+    const y = base - i * 13; const opened = crack > (i / 46);
+    txt(opened ? "PAN 4521 •••• KYC ADHR-XXXX-0412 · SALARY ₹ 1,84,200" : hex, stackX, y, { f: MONO, size: 11, c: opened ? RED : DIM, a: 0.95 });
+  }
+  mono("RECORDED", stackX, base + 40, { c: MUTE, size: 16 });
+  txt(fmt(nRec * 26183 + Math.floor(t * 977)), stackX + 120, base + 40, { f: MONO, size: 16, w: 700, c: INK });
+  // headline
+  const l1 = p(t, v(2.7), v(3.4)), l2 = p(t, v(3.8), v(4.6));
+  txt(typed("Recorded today.", l1), 96, 470, { f: DISP, w: 700, size: 104, c: INK });
+  txt(typed("Opened on Q-day.", l2), 96, 600, { f: DISP, w: 700, size: 104, c: RED });
+  if (crack > 0) { mono("Q-DAY", stackX, 230, { c: RED, size: 30, a: eo(crack * 3) }); line(stackX, 248, 1824, 248, RED, 3, eo(crack * 3)); }
+  // motif wedge along the bottom
+  const gw = eo(p(t, 0.5, v(6.6)));
+  wedge(96, 940, 1060 * gw, 110 * gw, RED, 0.85);
+  mono("HARVEST DEBT", 96, 920 - 110 * gw * 0.15, { c: RED, size: 16, a: p(t, 1, 2) });
+  g.restore();
+}
+
+// ---------- SCENE 1: passive tap
+const grid = (() => { const r = rng(11), pts = []; let k = 0; for (let i = 0; i < 18; i++) for (let j = 0; j < 12; j++) { pts.push({ x: 140 + i * 24, y: 330 + j * 30, legacy: k % 6 === 5 }); k++; } return pts; })();
+function scene1(t) {
+  const e = env(t, S.s1, S.s2 + 0.25, 0.5, 0.45); if (e <= 0) return;
+  g.save(); g.globalAlpha = e;
+  const tapX = 980, sysX = 1290;
+  txt("Clients", 140, 290, { f: DISP, w: 700, size: 40, c: INK });
+  grid.forEach((d, i) => dot(d.x, d.y, 6, d.legacy ? MUTE : INK, eo(p(t, S.s1 + i * 0.004, S.s1 + 0.4 + i * 0.004))));
+  mono("180 MODERN  ·  36 LEGACY", 140, 720, { c: MUTE, size: 16 });
+  // tap line
+  const tl = eo(p(t, S.s1 + 0.2, S.s1 + 1.0));
+  line(tapX, 250, tapX, 250 + 520 * tl, GREEN, 3, 1, [10, 10]);
+  mono("HARVEST LENS", tapX, 228, { al: "center", size: 22 });
+  mono("PASSIVE TAP · MIRROR PORT", tapX, 800, { al: "center", c: MUTE, size: 15, a: tl });
+  // systems
+  SYS.forEach((s, i) => { const y = 340 + i * 105, a = eo(p(t, S.s1 + 0.3 + i * 0.12, S.s1 + 0.8 + i * 0.12));
+    txt(s, sysX, y, { f: DISP, w: 700, size: 38, a }); txt(SPEC[s], sysX, y + 34, { f: MONO, size: 17, c: MUTE, a }); });
+  // packets
+  const r = rng(5);
+  let seen = 0;
+  for (let i = 0; i < 120; i++) {
+    const d = grid[Math.floor(r() * grid.length)], si = Math.floor(r() * 4), t0 = S.s1 + 0.8 + i * 0.038, pr = p(t, t0, t0 + 0.9);
+    if (pr >= 0.55) seen++;
+    if (pr <= 0 || pr >= 1) continue;
+    const ty = 330 + si * 105; const x = lerp(d.x, sysX - 30, eio(pr)), y = lerp(d.y, ty, eio(pr));
+    dot(x, y, 4, d.legacy ? MUTE : GREEN, 0.9);
+    if (Math.abs(x - tapX) < 30) dot(tapX, y, 9, GREEN, 0.35);
+  }
+  mono("SESSIONS SEEN", tapX - 150, 860, { c: MUTE, size: 16, a: tl });
+  txt(String(Math.min(216, Math.round(seen * 1.8))).padStart(3, "0"), tapX + 80, 862, { f: MONO, w: 700, size: 30, c: INK, a: tl });
+  // claims
+  const c1 = eo(p(t, v(9.3), v(9.7))), c2 = eo(p(t, v(10.7), v(11.1)));
+  mono("✓ METADATA ONLY", 1290, 830, { size: 24, a: c1 });
+  mono("✓ NOTHING DECRYPTED", 1290, 872, { size: 24, a: c2 });
+  g.restore();
+}
+
+// ---------- SCENE 2: classify
+function sysStats(n) { const st = {}; SYS.forEach(s => st[s] = { v: 0, s: 0 }); for (let i = 0; i < n; i++) { const x = sessions[i]; if (!st[x.sys]) continue; x.vuln ? st[x.sys].v++ : st[x.sys].s++; } return st; }
+function scene2(t) {
+  const e = env(t, S.s2, S.s3 + 0.2, 0.45, 0.45); if (e <= 0) return;
+  g.save(); g.globalAlpha = e;
+  const focus = eio(p(t, v(19.3), v(20.2)));           // UPI focus
+  const n = Math.floor(216 * eio(p(t, S.s2 + 0.3, v(19.0))));
+  // log (left)
+  const la = 1 - focus * 0.85;
+  mono("HANDSHAKE LOG", 96, 200, { size: 18, c: MUTE, a: la });
+  const rows = 16;
+  for (let k = 0; k < rows; k++) {
+    const i = n - rows + k; if (i < 0) continue; const s = sessions[i]; const y = 250 + k * 38;
+    const pq = s.cls === "hybrid";
+    const fresh = k === rows - 1 ? 1 : 0.85;
+    txt(String(i + 1).padStart(3, "0"), 96, y, { f: MONO, size: 20, c: DIM, a: la * fresh });
+    txt(s.sys, 160, y, { f: MONO, size: 20, c: INK, a: la * fresh });
+    txt("TLS " + s.v, 400, y, { f: MONO, size: 20, c: MUTE, a: la * fresh });
+    txt(s.kx, 520, y, { f: MONO, size: 20, c: pq ? GREEN : MUTE, a: la * fresh });
+    txt(pq ? "● PQ-HYBRID" : "▲ HARVESTABLE", 800, y, { f: MONO, size: 20, w: 700, c: pq ? GREEN : RED, a: la * fresh });
+  }
+  // legend lights
+  const L1 = eo(p(t, v(14.2), v(14.6))), L2 = eo(p(t, v(16.7), v(17.1)));
+  const ly = 960 - 50;
+  let lx = 96 + txt("Classical key exchange  ", 96, ly, { f: DISP, w: 700, size: 34, c: INK, a: L1 * la });
+  lx += txt("→ harvestable", lx, ly, { f: DISP, w: 700, size: 34, c: RED, a: L1 * la }) + 70;
+  const hx = lx; lx += txt("Hybrid ML-KEM  ", lx, ly, { f: DISP, w: 700, size: 34, c: INK, a: L2 * la });
+  txt("→ safe", lx, ly, { f: DISP, w: 700, size: 34, c: GREEN, a: L2 * la });
+  mono("SERVER KEY SHARE 1,120 B = ML-KEM-768", hx, ly + 36, { size: 15, c: MUTE, a: L2 * la });
+  // per-system bars (right) -> UPI zoom
+  const st = sysStats(n);
+  SYS.forEach((s, i) => {
+    const isU = s === "upi-gateway";
+    const oa = isU ? 1 : 1 - focus;
+    if (oa <= 0.01) return;
+    const x0 = lerp(1240, isU ? 1080 : 1240, focus), y0 = lerp(260 + i * 150, isU ? 330 : 260 + i * 150, focus), bw = lerp(580, 740, isU ? focus : 0), bh = lerp(16, 54, isU ? focus : 0);
+    txt(s, x0, y0, { f: DISP, w: 700, size: lerp(30, 64, isU ? focus : 0), a: oa });
+    const tot = st[s].v + st[s].s; const fv = tot ? st[s].v / tot : 0;
+    const by = y0 + lerp(22, 44, isU ? focus : 0);
+    rect(x0, by, bw, bh, DEEP, oa);
+    if (tot) { rect(x0, by, bw * (1 - fv), bh, GREEN, oa); rect(x0 + bw * (1 - fv), by, bw * fv, bh, RED, oa); }
+    if (!isU || focus < 0.5) txt(tot ? Math.round(fv * 100) + "% harvestable" : "", x0 + bw, y0, { f: MONO, size: 18, c: MUTE, al: "right", a: oa });
+  });
+  // UPI story
+  if (focus > 0) {
+    const tag1 = eo(p(t, v(20.6), v(21.0))), tag2 = eo(p(t, v(22.2), v(22.7)));
+    mono("POST-QUANTUM ENABLED  ✓", 1080, 250, { size: 24, a: tag1 * focus });
+    txt("75%", 1080, 520, { f: DISP, w: 800, size: 96, c: GREEN, a: tag1 });
+    mono("SESSIONS PQ-HYBRID", 1080, 560, { size: 18, c: MUTE, a: tag1 });
+    const pulse = 0.75 + 0.25 * Math.sin(t * 9);
+    txt("25%", 1540, 520, { f: DISP, w: 800, size: 96, c: RED, a: tag2 * pulse });
+    mono("STILL FALL BACK", 1540, 560, { size: 18, c: RED, a: tag2 });
+    mono("LEGACY CLIENTS: X25519 ONLY", 1540, 590, { size: 13, c: MUTE, a: tag2 });
+    const au = eo(p(t, v(24.8), v(25.3))), strike = eo(p(t, v(25.6), v(26.2)));
+    const cw = txt("Config audit:  PASS", 1080, 720, { f: DISP, w: 700, size: 48, c: MUTE, a: au });
+    if (strike > 0) line(1074, 704, 1074 + (cw + 12) * strike, 704, RED, 5);
+    txt("Traffic:  25% exposed", 1080, 800, { f: DISP, w: 700, size: 48, c: RED, a: strike });
+    // dim the log fully
+  }
+  g.restore();
+}
+
+// ---------- SCENE 3 + 4: ledger and fix
+function ledger(t) {
+  const e = env(t, S.s3, S.s5 + 0.25, 0.45, 0.45); if (e <= 0) return;
+  g.save(); g.globalAlpha = e;
+  const re = eio(p(t, v(29.3), v(30.3)));            // reorder by ratio
+  const fixT = S.s4 + 0.15, sweep = p(t, fixT, fixT + 1.3), fixed = sweep > 0.55;
+  const ff = eo(p(t, fixT + 0.5, fixT + 1.6));        // fix progress
+  mono("HARVEST-DEBT LEDGER", 96, 200, { size: 18, c: MUTE });
+  txt("system", 96, 255, { f: MONO, size: 16, c: DIM }); txt("data", 420, 255, { f: MONO, size: 16, c: DIM });
+  txt("debt rate / month", 560, 255, { f: MONO, size: 16, c: DIM });
+  const ra = eo(p(t, v(29.8), v(30.4)));
+  txt("÷ effort", 1010, 255, { f: MONO, size: 16, c: DIM, a: ra }); txt("priority", 1130, 255, { f: MONO, size: 16, c: DIM, a: ra });
+  const maxR = 27474;
+  LB.forEach((r) => {
+    const i0 = byDebt.indexOf(r.system), i1 = byRatio.indexOf(r.system);
+    const mv = Math.sin(Math.PI * re) * (i1 - i0);
+    const y = 320 + lerp(i0, i1, re) * 96, ap = eo(p(t, S.s3 + 0.2 + i0 * 0.12, S.s3 + 0.7 + i0 * 0.12)) * (1 - 0.55 * Math.abs(Math.sin(Math.PI * re)) * (i1 !== i0 ? 1 : 0));
+    g.save(); g.translate(mv * 28, 0);
+    const isDC = r.system === "dc-replication";
+    const rate = isDC ? lerp(r.debt_rate, 0, ff) : r.debt_rate;
+    const grow = eo(p(t, S.s3 + 0.4 + i0 * 0.12, S.s3 + 1.6 + i0 * 0.12));
+    const top = re > 0.95 && isDC && t > v(32.3);
+    txt(r.system, 96, y, { f: DISP, w: 700, size: 34, a: ap, c: isDC && fixed ? GREEN : INK });
+    txt(r.data_class, 420, y, { f: MONO, size: 18, c: MUTE, a: ap });
+    rect(560, y - 22, 300 * Math.max(0.006, rate / maxR) * grow, 22, isDC && fixed ? GREEN : RED, ap);
+    txt(fmt(rate * grow), 560 + 300 * Math.max(0.006, rate / maxR) * grow + 12, y - 4, { f: MONO, size: 18, c: INK, a: ap });
+    txt("÷ " + r.effort, 1010, y, { f: MONO, size: 22, c: MUTE, a: ra * ap });
+    txt(isDC && fixed ? "done" : fmt(r.ratio), 1130, y, { f: MONO, w: 700, size: 22, c: isDC && fixed ? GREEN : INK, a: ra * ap });
+    if (top && !fixed) { const pl = 0.6 + 0.4 * Math.sin(t * 8); mono("◀ FIX FIRST", 1290, y, { size: 22, a: pl * p(t, v(32.3), v(32.6)) }); }
+    if (isDC && fixed) mono("X25519MLKEM768 · 36/36 SESSIONS", 1290, y, { size: 16, a: ff });
+    g.restore();
+  });
+  // meter
+  const tot0 = D.total_before, tot1 = D.total_after;
+  const up = eo(p(t, S.s3 + 0.4, S.s3 + 2.6));
+  const val = lerp(tot0 * up, tot1, ff);
+  const mx = 1290, my = 860;
+  const big = eo(p(t, v(38.75), v(39.3))), mo = 1 - p(t, v(38.4), v(38.75));
+  mono("TOTAL HARVEST-DEBT RATE", mx, my - 120, { size: 16, c: MUTE, a: mo });
+  txt(fmt(val), mx, my, { f: DISP, w: 800, size: 112, c: ff > 0.95 ? INK : RED, a: mo });
+  mono("UNITS / MONTH", mx, my + 36, { size: 16, c: MUTE, a: mo });
+  // the motif: wedge stops where the fix lands
+  const wy = 960, wGrow = eo(p(t, S.s3 + 0.3, S.s4 + 0.2));
+  const fx = 96 + 1100 * wGrow;
+  wedge(96, wy, fx - 96, 46 * wGrow, RED, 0.75);
+  if (sweep > 0) {
+    const sx = lerp(0, 1920, eio(sweep));
+    line(sx, 130, sx, 1080, GREEN, 4, 1 - p(sweep, 0.85, 1));
+    rect(sx - 60, 130, 60, 950, GREEN, 0.06 * (1 - sweep));
+  }
+  // -82%
+  if (big > 0) {
+    txt("−82%", mx, my, { f: DISP, w: 800, size: 150 + 10 * (1 - big), c: GREEN, a: big });
+    mono("MEASURED · ONE FIX · " + fmtk(tot0) + " → " + fmtk(tot1), mx, my + 40, { size: 16, a: big }); }
+  g.restore();
+}
+
+// ---------- SCENE 5: bank scale
+function scene5(t) {
+  const e = env(t, S.s5, S.s6 + 0.15, 0.45, 0.4); if (e <= 0) return;
+  g.save(); g.globalAlpha = e;
+  const x0 = 96, y0 = 860, w = 1150, h = 560; const maxY = 2.0e6;
+  line(x0, y0, x0 + w, y0, DIM, 2);
+  mono("CUMULATIVE HARVEST DEBT · 35-SYSTEM BANK · 4 TEAMS", x0, 230, { size: 16, c: MUTE });
+  const dr = eio(p(t, S.s5 + 0.1, S.s5 + 1.7));
+  const n = D.months.length;
+  const pt = (arr, i) => [x0 + w * i / (n - 1), y0 - h * arr[i] / maxY];
+  const drawCurve = (arr, c, wd) => { g.save(); g.strokeStyle = c; g.lineWidth = wd; g.beginPath(); const last = dr * (n - 1);
+    for (let i = 0; i <= Math.floor(last); i++) { const [x, y] = pt(arr, i); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    const i = Math.floor(last); if (i < n - 1) { const [xa, ya] = pt(arr, i), [xb, yb] = pt(arr, i + 1), f = last - i; g.lineTo(lerp(xa, xb, f), lerp(ya, yb, f)); }
+    g.stroke(); g.restore(); };
+  // gap fill
+  g.save(); g.globalAlpha = 0.12 * dr; g.fillStyle = GREEN; g.beginPath();
+  const last = Math.floor(dr * (n - 1));
+  for (let i = 0; i <= last; i++) { const [x, y] = pt(D.mosca, i); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  for (let i = last; i >= 0; i--) { const [x, y] = pt(D.qrin, i); g.lineTo(x, y); } g.closePath(); g.fill(); g.restore();
+  drawCurve(D.mosca, RED, 4); drawCurve(D.qrin, GREEN, 5);
+  const la = p(t, S.s5 + 1.5, S.s5 + 1.9);
+  mono("MOSCA RANKING", x0 + w + 16, y0 - h * D.mosca[n - 1] / maxY + 6, { size: 16, c: RED, a: la });
+  mono("Q-RIN ORDER", x0 + w + 16, y0 - h * D.qrin[n - 1] / maxY + 6, { size: 16, a: la });
+  txt("5 years", x0 + w, y0 + 34, { f: MONO, size: 16, c: MUTE, al: "right" });
+  // headline numbers
+  const hn = eo(p(t, v(41.2), v(41.8)));
+  txt("½", 1480, 560, { f: DISP, w: 800, size: 220, c: GREEN, a: hn });
+  txt("the expected debt", 1480, 620, { f: DISP, w: 700, size: 36, a: hn });
+  mono("−50% vs MOSCA · 3 SCENARIOS", 1480, 670, { size: 14, c: MUTE, a: hn });
+  mono("CURVES: BASE CASE (−44%)", 1480, 700, { size: 14, c: MUTE, a: hn });
+  g.restore();
+}
+
+// ---------- SCENE 6: end card
+function scene6(t) {
+  const a0 = p(t, S.s6, S.s6 + 0.3); if (a0 <= 0) return;
+  const out = 1 - p(t, END - 0.9, END);
+  g.save(); g.globalAlpha = out;
+  const word = "Q-RIN";
+  g.font = `800 250px ${DISP}`; g.letterSpacing = "-6px";
+  let x = 96;
+  for (let i = 0; i < word.length; i++) {
+    const ch = word[i], w = g.measureText(ch).width, pr = eo(p(t, S.s6 + i * 0.07, S.s6 + 0.45 + i * 0.07));
+    txt(ch, x, 470 + 60 * (1 - pr), { f: DISP, w: 800, size: 250, ls: -6, a: pr }); x += w - 6;
+  }
+  const tag = p(t, v(44.3), v(46.0));
+  txt(typed("Pay the debt before it's collected.", tag), 104, 560, { f: MONO, w: 700, size: 34, c: GREEN });
+  const ta = eo(p(t, v(46.2), v(46.8)));
+  mono("TEAM JALEBI", 104, 700, { size: 20, a: ta });
+  txt("Jash Pasad  ·  Beli Dedhia  ·  IIT Gandhinagar", 104, 745, { size: 32, a: ta });
+  txt("github.com/jashpasad/q-rin", 104, 790, { f: MONO, size: 22, c: MUTE, a: ta });
+  txt("Cryptographic findings measured on real TLS 1.2/1.3 handshakes (OpenSSL 3.5) and OpenPGP files. Traffic volumes and data values are synthetic.",
+    104, 1010, { size: 18, c: MUTE, a: ta });
+  // motif: debt wedge stopped by the fix line
+  const wg = eo(p(t, S.s6 + 0.3, S.s6 + 2.0));
+  wedge(1080, 940, 560 * wg, 420 * wg, RED, 0.9);
+  const fl = eo(p(t, S.s6 + 1.9, S.s6 + 2.4));
+  line(1640, 940 - 600 * fl, 1640, 940, GREEN, 6);
+  mono("FIX LANDS", 1664, 380, { size: 20, a: fl });
+  mono("HARVEST DEBT", 1080, 975, { size: 16, c: RED, a: wg });
+  g.restore();
+}
+
+// scene wipe: thin scan line at each boundary
+function wipes(t) {
+  [S.s1, S.s2, S.s3, S.s5, S.s6].forEach(b => { const q = p(t, b - 0.15, b + 0.35); if (q > 0 && q < 1) { const y = lerp(120, 1080, eio(q)); line(0, y, 1920, y, GREEN, 2, 0.8 * (1 - q)); } });
+}
+
+window.renderAt = function (t) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = BG; g.fillRect(0, 0, 1920, 1080);
+  scene0(t); scene1(t); scene2(t); ledger(t); scene5(t); scene6(t);
+  wipes(t); hud(t); captions(t);
+  g.drawImage(vig, 0, 0);
+  return cv.toDataURL("image/jpeg", 0.93);
+};
+document.fonts.load("700 40px Inter").then(() => document.fonts.load("800 40px 'Inter Display'")).then(() => document.fonts.load("700 20px 'Liberation Mono'")).then(() => { window.ready = true; });
+</script></body></html>

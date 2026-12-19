@@ -157,6 +157,12 @@ def ledger(shares, arc_share):
 
 
 def main():
+    global OUT
+    scale = int(os.environ.get("LENS_SCALE", "1"))
+    if scale > 1:
+        for s in SYSTEMS.values():
+            s["clients"] = {k: v * scale for k, v in s["clients"].items()}
+        OUT = os.path.join(HERE, "output", f"scale{scale}")
     os.makedirs(OUT, exist_ok=True)
     t0 = time.time()
     arc = make_material()

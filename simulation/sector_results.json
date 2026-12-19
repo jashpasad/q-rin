@@ -1,0 +1,65 @@
+{
+ "total": {
+  "coordinated": 2878828.226554023,
+  "independent": 2881002.9210885833,
+  "mosca": 6473047.13982125
+ },
+ "shared": {
+  "coordinated": 601938.2205136851,
+  "independent": 601938.2205136851,
+  "mosca": 2699010.2859659274
+ },
+ "operator_schedule_coordinated": {
+  "UPI switch endpoint (Bank A)": 12.0,
+  "NACH file gateway (Bank A)": 4.0,
+  "UPI switch endpoint (Bank B)": 12.0,
+  "NACH file gateway (Bank B)": 6.0,
+  "UPI switch endpoint (Bank C)": 12.0,
+  "NACH file gateway (Bank C)": 6.0,
+  "Operator HSM upgrade": 9.0,
+  "Operator switch logs (RSA-wrapped)": 4.0,
+  "Operator DR replication": 4.0,
+  "Operator member portal": 2.0
+ },
+ "operator_schedule_independent": {
+  "UPI switch endpoint (Bank A)": 8.0,
+  "NACH file gateway (Bank A)": 6.0,
+  "UPI switch endpoint (Bank B)": 9.0,
+  "NACH file gateway (Bank B)": 10.0,
+  "UPI switch endpoint (Bank C)": 9.0,
+  "NACH file gateway (Bank C)": 11.0,
+  "Operator HSM upgrade": 5.0,
+  "Operator switch logs (RSA-wrapped)": 6.0,
+  "Operator DR replication": 4.0,
+  "Operator member portal": 2.0
+ },
+ "n_tasks": 115,
+ "n_exposures": 99,
+ "n_shared": 6,
+ "operator_capacity_sweep": [
+  {
+   "operator_teams": 3,
+   "coordinated": 2878828,
+   "independent": 2881003,
+   "mosca": 6473047,
+   "coord_vs_indep": 0.001,
+   "coord_vs_mosca": 0.555
+  },
+  {
+   "operator_teams": 2,
+   "coordinated": 2880735,
+   "independent": 2893246,
+   "mosca": 6475433,
+   "coord_vs_indep": 0.004,
+   "coord_vs_mosca": 0.555
+  },
+  {
+   "operator_teams": 1,
+   "coordinated": 2912463,
+   "independent": 2985516,
+   "mosca": 6487733,
+   "coord_vs_indep": 0.024,
+   "coord_vs_mosca": 0.551
+  }
+ ]
+}

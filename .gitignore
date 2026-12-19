@@ -2,3 +2,9 @@ __pycache__/
 *.json
 !lens/output/*.json
 lens/work/
+!simulation/sector_results.json
+!lens/output/scale9/*.json
+!finale/video_data.json
+finale/demo_built.html
+finale/video_only.mp4
+!finale/audio/words.json
