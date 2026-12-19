@@ -111,7 +111,7 @@ html{scroll-behavior:smooth}
 
 <div class="band"><div class="inner">
   <div class="kicker">GIFT FutureLab Grand Challenge 2026–27 · Team Jalebi · Jash Pasad, Beli Dedhia · IIT Gandhinagar</div>
-  <h1>Q-RIN: pricing and paying down quantum "harvest debt" in finance</h1>
+  <h1>Q-RIN: limiting new quantum "harvest" exposure in finance</h1>
   <p>Adversaries can record encrypted traffic and steal encrypted archives today, then decrypt them once a quantum computer exists. Every month a bank keeps RSA or elliptic-curve cryptography on a channel, it adds to that pile. Q-RIN (ऋण, debt) measures this accruing liability, plans the migration order that minimises it, and devalues data that may already be gone.</p>
   <div class="pillrow"><span class="pill">Quantum-ready financial infrastructure</span><span class="pill">Post-quantum cryptography</span><span class="pill">Scheduling theory</span><span class="pill">Decision under uncertainty</span></div>
 </div></div>
@@ -209,7 +209,7 @@ html{scroll-behavior:smooth}
       <ul><li>Maps each flow or archive to a data class and secrecy lifetime</li><li>Volume × value × harvest probability</li><li>× probability the quantum computer arrives before the secret expires</li></ul>
       <div class="io">Output: harvest-debt ledger, debt rate per system</div></div>
     <div class="stage"><span class="num">03 · Plan</span><h3>Scheduler</h3>
-      <ul><li>Weighted-completion-time scheduling</li><li>Dependencies: HSM, PKI, key-wrap; both ends of a channel</li><li>Parallel teams, budget</li><li>Robust across arrival scenarios (minimax regret)</li></ul>
+      <ul><li>Weighted-completion-time scheduling</li><li>Dependencies: HSM, PKI, key-wrap; both ends of a channel</li><li>Parallel teams, budget</li><li>Optimises scenario-weighted expectation; regret checked per arrival scenario</li></ul>
       <div class="io">Output: quarter-by-quarter migration plan</div></div>
     <div class="stage"><span class="num">04 · Devalue</span><h3>Playbook</h3>
       <ul><li>Hybrid ML-KEM tunnels on highest-debt links</li><li>Re-wrap or crypto-shred RSA-wrapped archives</li><li>Rotate secrets that crossed vulnerable channels</li></ul>
@@ -247,7 +247,7 @@ C_j   month when system j's migration completes</div>
       <h3>Why order matters: a two-system example</h3>
       <p class="small">One team. System A accrues 100 units/month and takes 2 months. System B accrues 300 units/month and takes 12 months.</p>
       <div class="chart" id="toy"></div>
-      <p class="small">A first: 100×2 + 300×14 = <strong>4,400</strong>. B first: 300×12 + 100×14 = <strong>5,000</strong>. Smith's rule (rate ÷ effort: A = 50, B = 25) picks A first and is provably optimal for one team without dependencies. Intuition says fix the bigger risk first; the maths says otherwise.</p>
+      <p class="small">A first: 100×2 + 300×14 = <strong>4,400</strong>. B first: 300×12 + 100×14 = <strong>5,000</strong>. Smith's rule (rate ÷ effort: A = 50, B = 25) picks A first. It is exact for one team, constant rates and independent tasks; with time-varying weights and dependencies Q-RIN uses it as a heuristic seed and checks the result against an exact solver.</p>
     </div>
     <div class="card c6">
       <h3>What the scheduler adds beyond Smith's rule</h3>
@@ -265,7 +265,7 @@ C_j   month when system j's migration completes</div>
 <section id="results" aria-labelledby="h-res">
   <div class="eyebrow">Results</div>
   <h2 id="h-res">What the simulation shows</h2>
-  <p class="sub">Baselines are the prioritisation methods used in practice: Mosca's X+Y ranking, a static risk score (sensitivity × exposure × lifetime), internet-facing first, and quick wins first.</p>
+  <p class="sub">Baselines are our implementations of common screening rules (not any institution's approved plan): Mosca-style shelf life + duration ranking, a static risk score (sensitivity × exposure × lifetime), internet-facing first, and quick wins first. Stronger baselines and an exact-solver check are in the independent checks below.</p>
 
   <div class="card">
     <h3>Cumulative harvest debt over the migration</h3>
@@ -278,7 +278,7 @@ C_j   month when system j's migration completes</div>
     <div class="grid">
       <div class="c8"><div class="chart" id="curve"></div><div class="legend" id="legend"></div></div>
       <div class="c4"><div class="tablewrap"><table id="tab"><thead><tr><th>Strategy</th><th class="num">Debt</th><th class="num">vs Q-RIN</th></tr></thead><tbody></tbody></table></div>
-      <p class="small" style="margin-top:8px">Base bank, 4 teams, all strategies finish in 4.0 years.</p></div>
+      <p class="small" style="margin-top:8px">Base bank, 4 teams. Finish months: Q-RIN, Mosca and risk score 48; exposure-first 50; quick wins 52.</p></div>
     </div>
   </div>
 
@@ -365,24 +365,52 @@ C_j   month when system j's migration completes</div>
   </div>
 </section>
 
+<section id="checks" aria-labelledby="h-chk">
+  <div class="eyebrow">Independent checks · December 2026</div>
+  <h2 id="h-chk">What holds up, and what the gain depends on</h2>
+  <div class="grid">
+    <div class="card c6">
+      <h3>Against stronger baselines and an exact solver</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Ordering rule</th><th>Exposure, millions</th><th>Finish month</th><th>Q-RIN lower by</th></tr></thead>
+        <tbody>
+          <tr><td>Mosca-style shelf life + duration</td><td>2.948</td><td>48</td><td>50.0%</td></tr>
+          <tr><td>Static risk score</td><td>2.834</td><td>48</td><td>48.0%</td></tr>
+          <tr><td>Rate ÷ effort + prerequisite credit</td><td>1.574</td><td>52</td><td>6.3%</td></tr>
+          <tr><td>Q-RIN starting order (before search)</td><td>1.485</td><td>49</td><td>0.73%</td></tr>
+          <tr class="hi"><td>Q-RIN after search</td><td>1.4744</td><td>48</td><td>reference</td></tr>
+          <tr><td>Exact 48-month MILP (HiGHS)</td><td>1.4743</td><td>48</td><td>0.0084% below Q-RIN</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">Most of the gain comes from giving enabling projects credit for the work they unlock and ranking by exposure per unit of effort. The local search adds 0.73%. On the 120 randomised banks the median gain is 46.9% vs the best simple rule, 6.9% vs rate ÷ effort with prerequisite credit and 1.6% vs the starting order.</p>
+    </div>
+    <div class="card c6">
+      <h3>Where the gain comes from</h3>
+      <p class="small">Two workstreams explain 81.9% of the net improvement over Mosca: UPI credential work (month 47 → 20) and AePS biometric work (33 → 20), both unlocked by finishing the shared HSM upgrade in month 6 instead of 19. The upgrade itself carries no direct exposure. Cut both assumed rates to a tenth and the reduction vs Mosca falls to 37.5%.</p>
+      <h3 style="margin-top:14px">Deadlines and staffing</h3>
+      <p class="small">187 team-months of work cannot fit in 36 months with four teams (144). Protecting three services (SWIFT, SFMS/RTGS/NEFT, IFSC order flow) by month 24 raises modelled exposure by 12.7% at four teams. Two extra teams in years 1–2 (6/6/4) give 11.96% less exposure than in years 2–3 (4/6/6); same 48 extra team-months, both finish in month 36. At an illustrative ₹5 lakh per team-month and 10% discount rate, the early start costs ₹19.8 lakh more in present value.</p>
+    </div>
+  </div>
+  <p class="small">Reproduce: <code>python simulation/independent_checks.py --trials</code> (needs SciPy ≥ 1.9 for the HiGHS MILP). Full numbers in RESULTS.md.</p>
+</section>
+
 <section id="landscape" aria-labelledby="h-land">
   <div class="eyebrow">Landscape</div>
-  <h2 id="h-land">What exists, and the gap Q-RIN fills</h2>
+  <h2 id="h-land">Closest work and where Q-RIN fits</h2>
   <div class="card">
-    <h3>Capability comparison</h3>
+    <h3>Prior work covers both delay pricing and scheduling</h3>
     <div class="tablewrap"><table>
-      <thead><tr><th>Approach</th><th>Find vulnerable crypto</th><th>Risk score</th><th>Price delay (accruing harm)</th><th>Optimal order with dependencies</th><th>Stored ciphertext</th><th>Two-ended channels</th><th>Robust to Q-day uncertainty</th></tr></thead>
+      <thead><tr><th>Work</th><th>What it already does</th><th>How Q-RIN relates</th></tr></thead>
       <tbody>
-        <tr><td>IBM Quantum Safe / Guardium</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="part">Partial</td><td class="part">Partial</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr><td>SandboxAQ AQtive Guard</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="part">Partial</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr><td>Mosca inequality / QRA</td><td class="no">No</td><td class="part">Binary</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="part">Point estimate</td></tr>
-        <tr><td>Europol / FS-ISAC prioritisation</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="part">Partial</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr><td>QARS score (2025)</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr><td>HKMA Quantum Preparedness Index</td><td class="no">No</td><td class="part">Maturity survey</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr class="hi"><td>Q-RIN</td><td>Consumes CBOMs + Harvest Lens</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>PQC Planner (COMSNETS 2026)</td><td>Migration preparedness and planning framework for community banks and financial SMEs; resource shortages and dependencies</td><td>Similar goal. Q-RIN's code has interchangeable teams and no budget ceiling yet</td></tr>
+        <tr><td>Shaw, <em>Cost of Delay for Post-Quantum Migration</em> (arXiv 2610.09029, Oct 2026)</td><td>Classical and harvest-now-decrypt-later risk as a cost of delay in currency per year; ordering under constant loss rates</td><td>Overlaps with our delay pricing. We do not claim unique pricing</td></tr>
+        <tr><td>Yanes-Perez, Caballero-Gil, Reboso-Morales (submitted, IEEE TIFS)</td><td>PQC migration as multi-skill resource-constrained project scheduling minimising expected quantum exposure</td><td>Closest scheduling formulation; our scheduler is simpler</td></tr>
+        <tr><td>IBM Quantum Safe</td><td>Inventory, business-impact analysis, third-party readiness, remediation planning</td><td>Q-RIN can take an existing inventory as input</td></tr>
+        <tr><td>Mosca's inequality</td><td>Per-asset screening: shelf life + migration time vs time to Q-day</td><td>Used as one of our baselines</td></tr>
+        <tr class="hi"><td>Q-RIN</td><td colspan="2">Prototype that connects observed session coverage (Harvest Lens) to a constrained migration plan, shows which work moves forward or slips, and re-measures coverage after a change. Not yet compared head-to-head with the tools above or tested at an institution.</td></tr>
       </tbody>
     </table></div>
-    <p class="small">Vendor columns reflect public product descriptions. A 2026 Frontiers review notes the field lacks a PQC timing model that treats interception harm as an accruing cost.</p>
+    <p class="small">Comparisons use published abstracts and product descriptions. They establish overlap, not relative performance.</p>
   </div>
   <div class="card">
     <h3>How other jurisdictions are approaching it</h3>
@@ -409,7 +437,7 @@ C_j   month when system j's migration completes</div>
   <div class="grid">
     <div class="card c3"><span class="chip">Dec 2026</span><h3>Build</h3><p class="small">Harvest Lens sensors (TLS, IPsec, SSH, PGP/CMS, X.509) and open-source debt engine and scheduler.</p></div>
     <div class="card c3"><span class="chip">Jan 2027</span><h3>Calibrate</h3><p class="small">Bank digital twin from public specifications; calibrate lifetimes and harvest probabilities with security teams.</p></div>
-    <div class="card c3"><span class="chip">Feb–Apr 2027</span><h3>Pilot</h3><p class="small">Read-only, metadata-only pilot with one IFSC bank or MII through the IFSCA sandbox.</p></div>
+    <div class="card c3"><span class="chip">Feb–Apr 2027</span><h3>Pilot</h3><p class="small">Six-week review with one IFSC market infrastructure institution, starting from its approved inventory extract and current plan. Traffic observation only after a separate review of need, permissions and controls.</p></div>
     <div class="card c3"><span class="chip">2027+</span><h3>Scale</h3><p class="small">Ecosystem study with a payment operator, supervisory dashboard, peer-reviewed publication, signature-forgery module.</p></div>
   </div>
 </section>
@@ -432,7 +460,10 @@ C_j   month when system j's migration completes</div>
       <h3>Limits</h3>
       <ul>
         <li>Parameters are synthetic. Real calibration needs metadata-only inventories from institutions.</li>
-        <li>Value is in relative units. Only the order matters, and randomising values does not remove the effect.</li>
+        <li>Values are relative exposure units, not rupees or losses. Randomising values does not remove the effect, but stronger baselines shrink it (see independent checks).</li>
+        <li>"Harvest debt" is shorthand for accumulating exposure. No liability is recognised, and migration cannot undo past disclosure; it limits new exposure.</li>
+        <li>Harvest Lens runs on a controlled bank twin through a relay that stands in for a mirror port. SSH, IKE and S/MIME parsers and pcap/Zeek import are planned, not built.</li>
+        <li>The planner does not yet enforce service deadlines or budgets; the deadline and staffing results come from the separate exact-solver check.</li>
         <li>Harvest probabilities are path-class estimates; the pilot will refine them.</li>
         <li>Signature forgery after Q-day ("trust now, forge later") is a separate metric, planned as a second module.</li>
       </ul>
