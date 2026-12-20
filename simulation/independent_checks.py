@@ -20,6 +20,7 @@ import numpy as np
 from scipy.optimize import milp, Bounds, LinearConstraint
 from scipy.sparse import lil_matrix
 import harvest_debt_sim as m
+import planning
 
 # Check the model file is the published revision. The checks still run on other versions.
 data=Path(m.__file__).read_bytes().replace(b'\r\n',b'\n')
@@ -31,25 +32,14 @@ assert m.N==35 and sum(i['effort'] for i in m.items)==187
 # A binary variable chooses one finish month per task. Each occupied month
 # uses one team. Predecessors must finish before work starts on a dependent.
 def solve(T,H,limits,secs=22):
+ z=planning.solve_exact(T,H,limits,time_limit=secs)
+ if z is None: return
+ f=z['finish']
  p=[i['effort'] for i in m.items]
- opts=[(j,t) for j in range(m.N) for t in range(p[j],min(limits.get(j,H),H)+1)]
  deps=[(m.IDX[d],j) for j,it in enumerate(m.items) for d in it['preds']]
- A=lil_matrix((m.N+H+len(deps),len(opts)))
- b=[1]*m.N+(T if isinstance(T,list) else [T]*H)+[-p[j] for i,j in deps]
- for k,(j,t) in enumerate(opts):
-  A[j,k]=1
-  A[m.N+t-p[j]:m.N+t,k]=1
-  for ii,(i,jj) in enumerate(deps):
-   if j==i:A[m.N+H+ii,k]=t
-   if j==jj:A[m.N+H+ii,k]=-t
- c=np.array([sum(m.debt_at(j,t,s)*m.SCENARIOS[s]['weight'] for s in m.SCENARIOS) for j,t in opts])
- res=milp(c/1e3,integrality=np.ones(len(opts)),bounds=Bounds(0,1),constraints=LinearConstraint(A.tocsr(),[1]*m.N+[-np.inf]*(H+len(deps)),b),options={'mip_rel_gap':0.000001,'time_limit':secs})
-
- if res.x is None: return
- f=dict([opts[k] for k,x in enumerate(res.x) if x>0.5])
- assert len(f)==35 and all(f[i]<=f[j]-p[j] for i,j in deps) and all(sum(f[i]-p[i]<=t<f[i] for i in f)<=(T[t] if isinstance(T,list) else T) for t in range(H)) and all(f[j]<=t for j,t in limits.items())
-
- return {'finish':[f[i] for i in range(35)],'obj':res.fun*1000,'gap':res.mip_gap,'bound':res.mip_dual_bound*1000}
+ assert len(f)==35 and all(f[i]<=f[j]-p[j] for i,j in deps)
+ assert all(f[j]<=t for j,t in limits.items())
+ return {'finish':f,'obj':z['objective'],'gap':z['solver_gap'],'bound':z['bound']}
 
 def comparators():
  w=np.array([it['r']*m.mean_F_window(it['L']) for it in m.items])

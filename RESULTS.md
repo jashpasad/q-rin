@@ -47,7 +47,7 @@ The −82% is set mostly by the synthetic weight on replication (27,474 of 33,62
 
 ## 3. Deadlines and staffing (independent extension)
 
-`python independent_checks.py`. Three services are protected by month 24: SWIFT, SFMS/RTGS/NEFT and IFSC exchange order flow. This is an analytical choice inspired by the Q-SAFE milestones. Neither a regulator nor an institution selected them.
+`python decision_report.py` (about 2 s) or `python independent_checks.py`. Three services are protected by month 24: SWIFT, SFMS/RTGS/NEFT and IFSC exchange order flow. This is an analytical choice inspired by the Q-SAFE milestones. Neither a regulator nor an institution selected them.
 
 | Plan | Teams by year | Capacity (team-months) | Finish | Exposure (M) |
 |---|---|---|---|---|
@@ -69,6 +69,8 @@ The −82% is set mostly by the synthetic weight on replication (27,474 of 33,62
 
 The exposure index cannot establish a rupee benefit. Saved labour, avoided contract extensions and approved loss scenarios have to be tested separately.
 
+Tests in `tests/test_qrin_planning.py` pin these numbers (exposures, 11.96%, ₹19.8 lakh), and check capacity, dependencies and deadlines in every exact schedule.
+
 ## 4. Sensitivity
 
 `python independent_checks.py --trials` (output saved in `simulation/independent_checks_output.txt`).
@@ -86,6 +88,10 @@ These are parameter variations around one task network. Dependencies, data class
 
 `python sector_sim.py` (`sector_results.json`) models one payment operator and three banks with two-ended UPI-credential and NACH links. Ordering every institution by exposure gives 55% less sector exposure than Mosca ordering. Coordinating the operator with the banks adds 0.1–2.4%, and only when the operator has 1–2 teams. This covers one network and one objective. It does not settle sector policy: joint acceptance and resilience are not scored.
 
+## Tests
+
+`python -m unittest discover -s tests -v` from the repository root (about 10 s). It covers module imports, the base result, the exact planner (capacity, dependencies, deadlines, bound), the staffing decision, present value, model-state restoration and the deck's claim boundaries.
+
 ## 6. Slide-to-output index (finale deck `Jalebi.pptx`)
 
 | Slide | Numbers | Source |
@@ -95,7 +101,7 @@ These are parameter variations around one task network. Dependencies, data class
 | 4 | 432 sessions, 15 CBOM assets, 0.0084% MILP gap | §1, §2 |
 | 5 (video) | 18/72 fallback, 36/36 hybrid, −82% modelled rate, about half vs Mosca | §1, §2 |
 | 6 | 2.95M → 1.47M; stronger baselines; 81.9% from two workstreams; 37.5% | §2 |
-| 7 | 187 vs 144 team-months; 6/6/4 vs 4/6/6; 11.96%; ₹19.8 lakh | §3 |
+| 7 | 187 vs 144 team-months; 6/6/4 vs 4/6/6; 11.96%; ₹19.8 lakh | §3, `decision_report.py` |
 | Backup | Sensitivity, regret, delay, deadlines, sector, Lens | §1–§5 |
 
 ## References
