@@ -115,9 +115,11 @@ def solve_exact(team_capacity, horizon, deadlines=None, time_limit=60):
         for j in range(m.N)
         for scenario in m.SCENARIOS
     )
+    bound = getattr(result, "mip_dual_bound", None)
     return {
         "finish": [finish[j] for j in range(m.N)],
         "objective": objective,
+        "bound": float(bound) * 1e3 if bound is not None else None,
         "solver_gap": float(getattr(result, "mip_gap", 0.0)),
         "solver_status": int(result.status),
     }
@@ -131,40 +133,108 @@ def first_decision_set(finish, count=4):
     }
 
 
-def stability_report(rate_multipliers, trials=120, seed=20261219):
-    """Freeze plans from noisy rate estimates and score them on the base bank."""
+def stability_report(trials=120, seed=20261219, factor=2.0, iters=2500):
+    """Plan on noisy rate estimates, then score each frozen plan on the base bank.
+
+    Each task's rate is multiplied by a log-uniform factor in [1/factor, factor].
+    The baseline plan and its score come from one planner run, so the
+    comparison is like for like.
+    """
+    import random
+
     rng = np.random.default_rng(seed)
-    base_plan = m.schedule(m.order_qrin(iters=2500))
-    base_first = first_decision_set(base_plan)
-    base_score = m.expected_debt(m.order_qrin(iters=2500))
-    rows = []
+    random.seed(7)
+    base_order = m.order_qrin(iters=iters)
+    base_score = m.expected_debt(base_order)
+    base_first = first_decision_set(m.schedule(base_order))
     original_items = deepcopy(m.items)
     original_table = m.TABLE
-
-    for _ in range(trials):
-        factors = np.asarray([
-            rng.uniform(rate_multipliers[0], rate_multipliers[1])
-            for _ in range(m.N)
-        ])
-        for j, it in enumerate(m.items):
-            it["r"] = original_items[j]["r"] * factors[j]
-        m.TABLE = {
-            scenario: original_table[scenario] * factors[:, None]
-            for scenario in m.SCENARIOS
-        }
-        noisy_order = m.order_qrin(iters=2500)
-        noisy_finish = m.schedule(noisy_order)
+    rows = []
+    try:
+        for k in range(trials):
+            random.seed(900 + k)
+            factors = np.exp(rng.uniform(-np.log(factor), np.log(factor), m.N))
+            for j, it in enumerate(m.items):
+                it["r"] = original_items[j]["r"] * factors[j]
+            m.TABLE = {s: a * factors[:, None] for s, a in original_table.items()}
+            noisy_order = m.order_qrin(iters=iters)
+            m.items = deepcopy(original_items)
+            m.TABLE = original_table
+            rows.append({
+                "cost_increase": m.expected_debt(noisy_order) / base_score - 1.0,
+                "first_decisions_stable": first_decision_set(m.schedule(noisy_order)) == base_first,
+            })
+    finally:
         m.items = deepcopy(original_items)
         m.TABLE = original_table
-        score = m.expected_debt(noisy_order)
-        rows.append({
-            "cost_increase": score / base_score - 1.0,
-            "first_decisions_stable": first_decision_set(noisy_finish) == base_first,
-        })
-
     return {
         "trials": trials,
-        "median_cost_increase": float(np.median([r["cost_increase"] for r in rows])) ,
+        "median_cost_increase": float(np.median([r["cost_increase"] for r in rows])),
         "stable_first_decision_rate": sum(r["first_decisions_stable"] for r in rows) / trials,
         "base_first_decisions": sorted(base_first),
     }
+
+
+def first_decision_set_from_schedule(sched, count=4):
+    """Earliest-finishing tasks from a heuristic schedule dict {task: finish}."""
+    return first_decision_set([sched[j] for j in range(m.N)], count)
+
+
+def present_value_difference(price_per_team_month, extra_teams=2, months=24,
+                             shift_months=12, annual_rate=0.10):
+    """Extra present cost of paying for extra teams `shift_months` earlier.
+
+    Payments are made at the end of each month. The late plan pays the same
+    nominal amount, shifted later. Prices are illustrative.
+    """
+    d = (1 + annual_rate) ** (1 / 12) - 1
+    return sum(
+        extra_teams * price_per_team_month * ((1 + d) ** (-j) - (1 + d) ** (-j - shift_months))
+        for j in range(1, months + 1)
+    )
+
+
+DEFAULT_PROTECTED = (
+    "IFSC exchange order flow",
+    "SWIFT cross-border messaging",
+    "SFMS / RTGS / NEFT",
+)
+
+
+def staffing_decision(protected=None, deadline=24, prices=(3, 5, 8), time_limit=60):
+    """Compare four-team, early, late and six-team staffing under service deadlines.
+
+    Returns exposure, finish month, tasks done by the deadline and the
+    present-value price of starting the extra teams early. All inputs are the
+    synthetic bank; the protected services and prices are illustrative.
+    """
+    names = protected or DEFAULT_PROTECTED
+    missing = [n for n in names if n not in m.IDX]
+    if missing:
+        raise KeyError("unknown task names: " + ", ".join(missing))
+    deadlines = {m.IDX[n]: deadline for n in names}
+    profiles = {
+        "four_teams": (4, 48),
+        "early_6_6_4": ([6] * 24 + [4] * 12, 36),
+        "late_4_6_6": ([4] * 12 + [6] * 24, 36),
+        "six_teams": (6, 36),
+    }
+    out = {}
+    for key, (cap, horizon) in profiles.items():
+        z = solve_exact(cap, horizon, deadlines, time_limit=time_limit)
+        if z is None:
+            out[key] = None
+            continue
+        out[key] = {
+            "exposure": z["objective"],
+            "finish": max(z["finish"]),
+            "done_by_deadline": sum(f <= deadline for f in z["finish"]),
+            "capacity_team_months": sum(cap) if isinstance(cap, list) else cap * horizon,
+            "solver_gap": z["solver_gap"],
+        }
+    if out["early_6_6_4"] and out["late_4_6_6"]:
+        out["early_vs_late_reduction"] = 1 - out["early_6_6_4"]["exposure"] / out["late_4_6_6"]["exposure"]
+    out["pv_extra_cost_lakh"] = {p: present_value_difference(p) for p in prices}
+    out["protected"] = list(names)
+    out["required_team_months"] = sum(it["effort"] for it in m.items)
+    return out

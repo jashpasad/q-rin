@@ -31,7 +31,7 @@ realistic constraints, not a feature expansion.
 - No institutional data or approved institutional roadmap.
 - No rupee avoided-loss conversion.
 - No production parser support beyond TLS/OpenPGP/X.509.
-- No real budget/vendor/operational-disruption constraints.
+- Deadlines and month-by-month team capacity are enforced in the exact planner; budgets, vendor calendars and operational-disruption limits are not.
 - No evidence ledger or privacy authority in the production interface.
 - Sector coordination remains synthetic.
 

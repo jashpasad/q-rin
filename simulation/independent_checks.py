@@ -39,7 +39,7 @@ def solve(T,H,limits,secs=22):
  deps=[(m.IDX[d],j) for j,it in enumerate(m.items) for d in it['preds']]
  assert len(f)==35 and all(f[i]<=f[j]-p[j] for i,j in deps)
  assert all(f[j]<=t for j,t in limits.items())
- return {'finish':f,'obj':z['objective'],'gap':z['solver_gap'],'bound':z['objective']}
+ return {'finish':f,'obj':z['objective'],'gap':z['solver_gap'],'bound':z['bound']}
 
 def comparators():
  w=np.array([it['r']*m.mean_F_window(it['L']) for it in m.items])

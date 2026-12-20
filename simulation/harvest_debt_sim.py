@@ -226,20 +226,6 @@ def order_quick_wins():
 def random_orders(k=300):
     return [random.sample(range(N), N) for _ in range(k)]
 
-def static_cohort_first_event_probability(monthly_probability, months):
-    """Probability that at least one event occurs in a fixed remaining cohort.
-
-    This is a cohort correction helper; it does not replace the relative
-    cumulative-debt integral and is reported separately.
-    """
-    p = float(monthly_probability)
-    n = int(months)
-    if not 0.0 <= p <= 1.0:
-        raise ValueError("monthly_probability must be between 0 and 1")
-    if n < 0:
-        raise ValueError("months must be non-negative")
-    return 1.0 - (1.0 - p) ** n
-
 # ---------------------------------------------------------------- run
 if __name__ == "__main__":
     strategies = {

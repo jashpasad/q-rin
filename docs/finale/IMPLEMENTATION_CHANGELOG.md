@@ -6,11 +6,20 @@ Branch: `implementation/finale-improvements`
 
 - Added `simulation/planning.py` with reusable exact-MILP scheduling.
 - Integrated the exact solver into `simulation/independent_checks.py`.
-- Added deadline enforcement and monthly/lifetime team-capacity support.
+- Added deadline enforcement and month-by-month team-capacity support.
 - Added a fixed-cohort first-event probability helper.
 - Added decision-stability helpers and a base-bank stability report.
 - Added automated planning and import tests.
-- Corrected a dependency constraint in the integrated MILP implementation.
+- Kept the dependency constraint of the original benchmark (finish of a predecessor ≤ start of its dependent) and added post-solve checks for capacity, dependencies and deadlines.
+
+## Review follow-up (merged with this branch)
+
+- `harvest_debt_sim.py` restored to the published model; the cohort helper lives only in `planning.py`.
+- `solve_exact` returns the solver's dual bound, so the reported gap is evidence, not a copy of the objective.
+- `stability_report` uses one baseline plan, log-uniform rate noise (×0.5 to ×2) and restores the model even on error.
+- New `planning.staffing_decision` and `simulation/decision_report.py` reproduce the deadline and staffing comparison and the present-value price.
+- The finale deck lives in `finale/Jalebi.pptx` (17 slides). The text-patch script for the earlier 14-slide deck was removed because it placed boxes over the footer.
+- Tests cover the staffing numbers, solver bound, present value and model restoration.
 
 ## Verified behavior
 

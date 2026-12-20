@@ -209,7 +209,7 @@ html{scroll-behavior:smooth}
       <ul><li>Maps each flow or archive to a data class and secrecy lifetime</li><li>Volume × value × harvest probability</li><li>× probability the quantum computer arrives before the secret expires</li></ul>
       <div class="io">Output: harvest-debt ledger, debt rate per system</div></div>
     <div class="stage"><span class="num">03 · Plan</span><h3>Scheduler</h3>
-      <ul><li>Weighted-completion-time scheduling</li><li>Dependencies: HSM, PKI, key-wrap; both ends of a channel</li><li>Parallel teams, budget</li><li>Optimises scenario-weighted expectation; regret checked per arrival scenario</li></ul>
+      <ul><li>Weighted-completion-time scheduling</li><li>Dependencies: HSM, PKI, key-wrap; both ends of a channel</li><li>Parallel teams; month-by-month team capacity and service deadlines (exact planner)</li><li>Optimises scenario-weighted expectation; regret checked per arrival scenario</li></ul>
       <div class="io">Output: quarter-by-quarter migration plan</div></div>
     <div class="stage"><span class="num">04 · Devalue</span><h3>Playbook</h3>
       <ul><li>Hybrid ML-KEM tunnels on highest-debt links</li><li>Re-wrap or crypto-shred RSA-wrapped archives</li><li>Rotate secrets that crossed vulnerable channels</li></ul>
@@ -391,7 +391,7 @@ C_j   month when system j's migration completes</div>
       <p class="small">187 team-months of work cannot fit in 36 months with four teams (144). Protecting three services (SWIFT, SFMS/RTGS/NEFT, IFSC order flow) by month 24 raises modelled exposure by 12.7% at four teams. Two extra teams in years 1–2 (6/6/4) give 11.96% less exposure than in years 2–3 (4/6/6); same 48 extra team-months, both finish in month 36. At an illustrative ₹5 lakh per team-month and 10% discount rate, the early start costs ₹19.8 lakh more in present value.</p>
     </div>
   </div>
-  <p class="small">Reproduce: <code>python simulation/independent_checks.py --trials</code> (needs SciPy ≥ 1.9 for the HiGHS MILP). Full numbers in RESULTS.md.</p>
+  <p class="small">Reproduce: <code>python simulation/decision_report.py</code> for the staffing comparison and <code>python simulation/independent_checks.py --trials</code> for the full checks (SciPy ≥ 1.9, HiGHS MILP). Tests: <code>python -m unittest discover -s tests</code>. Full numbers in RESULTS.md.</p>
 </section>
 
 <section id="landscape" aria-labelledby="h-land">
@@ -463,7 +463,7 @@ C_j   month when system j's migration completes</div>
         <li>Values are relative exposure units, not rupees or losses. Randomising values does not remove the effect, but stronger baselines shrink it (see independent checks).</li>
         <li>"Harvest debt" is shorthand for accumulating exposure. No liability is recognised, and migration cannot undo past disclosure; it limits new exposure.</li>
         <li>Harvest Lens runs on a controlled bank twin through a relay that stands in for a mirror port. SSH, IKE and S/MIME parsers and pcap/Zeek import are planned, not built.</li>
-        <li>The planner does not yet enforce service deadlines or budgets; the deadline and staffing results come from the separate exact-solver check.</li>
+        <li>The exact planner (<code>simulation/planning.py</code>) enforces service deadlines and month-by-month team capacity. Budgets, vendor calendars and change freezes are not modelled yet.</li>
         <li>Harvest probabilities are path-class estimates; the pilot will refine them.</li>
         <li>Signature forgery after Q-day ("trust now, forge later") is a separate metric, planned as a second module.</li>
       </ul>

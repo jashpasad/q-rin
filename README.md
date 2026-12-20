@@ -9,7 +9,7 @@ Q-RIN (ऋण, *debt*) uses "harvest debt" as shorthand for this accumulating ex
 
 1. **Discovers** quantum-vulnerable key exchange and key wrapping without decrypting anything. Built: TLS 1.2/1.3 handshakes, OpenPGP headers, X.509. Planned: IPsec/IKE, SSH, CMS/S/MIME, pcap and Zeek import.
 2. **Prices** each flow or archive: volume × value × harvest probability × P(quantum computer arrives before the secret expires).
-3. **Plans** the migration order: weighted-completion-time scheduling with dependencies, parallel teams and three quantum-arrival scenarios. It minimises the scenario-weighted expectation and checks regret per scenario afterwards. Service deadlines and budgets are not yet enforced in the planner (see the independent checks).
+3. **Plans** the migration order: weighted-completion-time scheduling with dependencies, parallel teams and three quantum-arrival scenarios. It minimises the scenario-weighted expectation and checks regret per scenario afterwards. An exact planner (`simulation/planning.py`, HiGHS MILP) adds service deadlines and month-by-month team capacity; budgets and vendor calendars are not modelled yet.
 4. **Devalues** data that may already be stolen: hybrid ML-KEM tunnels, archive re-wrapping, secret rotation.
 5. **Sector view** (simulation only): a payment operator and three banks sharing two-ended channels.
 
@@ -70,7 +70,7 @@ Reading: in this one synthetic network and objective, almost all of the sector g
 
 ## Grand Finale material
 
-`finale/` holds the narrated demo video rendered from the scale-9 captures (`Jalebi_demo.mp4`) and its source (`demo.html`, `render.py`; needs Playwright and ffmpeg).
+`finale/` holds the finale deck (`Jalebi.pptx`), the narrated demo video rendered from the scale-9 captures (`Jalebi_demo.mp4`) and its source (`demo.html`, `render.py`; needs Playwright and ffmpeg).
 
 ## Independent checks (December 2026)
 
@@ -78,10 +78,13 @@ Reading: in this one synthetic network and objective, almost all of the sector g
 
 ## Integrated constrained planning
 
-`simulation/planning.py` provides reusable exact-MILP, cohort-probability and
-decision-stability helpers. `independent_checks.py` uses this module for its
-deadline and staffing experiments, so the exact benchmark is no longer isolated
-in a standalone script.
+`simulation/planning.py` provides the exact constrained planner (`solve_exact`: deadlines, month-by-month team capacity, dependencies; returns objective, dual bound and gap), the staffing decision (`staffing_decision`), a present-value helper, a fixed-cohort probability helper and a decision-stability report. `independent_checks.py` uses the same solver.
+
+```bash
+cd simulation && python decision_report.py
+```
+
+prints the four-team, early (6/6/4), late (4/6/6) and six-team plans with three services protected by month 24, and the present-value price of starting early (writes `decision_report.json`).
 
 Run automated checks from the repository root:
 
@@ -110,6 +113,7 @@ python harvest_debt_sim.py     # base bank, all strategies
 python robustness.py           # 120 randomised banks
 python independent_checks.py --trials   # MILP benchmark, deadlines, staffing, sensitivity
 python sector_sim.py           # operator + 3 banks
+python decision_report.py      # staffing decision under deadlines
 python export_demo_data.py     # data for the page
 python export_more.py          # extra analyses
 python build_page.py           # rebuilds ../index.html
