@@ -286,7 +286,8 @@ function ledger(t) {
   if (big > 0) {
     txt("−82%", mx, my, { f: DISP, w: 800, size: 150 + 10 * (1 - big), c: GREEN, a: big });
     mono("MODELLED MONTHLY RATE · SYNTHETIC WEIGHTS", mx, my + 40, { size: 15, a: big });
-    mono("36/36 TEST SESSIONS HYBRID · " + fmtk(tot0) + " → " + fmtk(tot1), mx, my + 68, { size: 15, c: MUTE, a: big }); }
+    mono("36/36 TEST SESSIONS HYBRID", mx, my + 68, { size: 15, c: MUTE, a: big });
+    mono(fmt(tot0) + " → " + fmt(tot1) + " RELATIVE UNITS / MONTH", mx, my + 96, { size: 15, c: MUTE, a: big }); }
   g.restore();
 }
 
@@ -327,6 +328,10 @@ function scene5(t) {
   txt("expected exposure units, both finish month 48", RX, 700, { size: 24, a: hn });
   mono("vs OUR MOSCA-STYLE BASELINE · 3 Q-DAY SCENARIOS", RX, 745, { size: 14, c: MUTE, a: eo(p(t, v(43.4), v(43.9))) });
   mono("RELATIVE UNITS, NOT RUPEES · SYNTHETIC BANK", RX, 772, { size: 14, c: MUTE, a: eo(p(t, v(43.4), v(43.9))) });
+  const xa = eo(p(t, v(42.6), v(43.1)));
+  line(RX, 812, 1824, 812, DIM, 1, xa);
+  mono("EXACT PLANNER CHECK", RX, 846, { size: 14, a: xa });
+  txt("0.0084% from optimum; deadlines + capacity enforced", RX, 880, { size: 19, a: xa });
   g.restore();
 }
 
