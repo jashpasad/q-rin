@@ -76,6 +76,19 @@ Reading: in this one synthetic network and objective, almost all of the sector g
 
 `simulation/independent_checks.py` adds an exact mixed-integer benchmark (SciPy/HiGHS), service deadlines, staffing timing, a present-value example and two sets of 120 sensitivity trials. Run `python independent_checks.py --trials` from `simulation/`. See [RESULTS.md](RESULTS.md).
 
+## Integrated constrained planning
+
+`simulation/planning.py` provides reusable exact-MILP, cohort-probability and
+decision-stability helpers. `independent_checks.py` uses this module for its
+deadline and staffing experiments, so the exact benchmark is no longer isolated
+in a standalone script.
+
+Run automated checks from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 ## Model
 
 ```
